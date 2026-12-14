@@ -101,9 +101,10 @@ public class DossierResource {
             throw SalleResource.erreur(409, "La consultation est déjà clôturée.");
         }
         agenda.terminer(id, autorisation);
+        boolean ordonnanceDisponible = dossiers.ordonnanceDisponible(id);
         return sansCache(Response.status(nouvelleCloture ? Response.Status.CREATED : Response.Status.OK).entity(Json.createObjectBuilder()
                 .add("rendezVousId", id.toString())
-                .add("ordonnanceDisponible", pdf != null)
+                .add("ordonnanceDisponible", ordonnanceDisponible)
                 .build()));
     }
 

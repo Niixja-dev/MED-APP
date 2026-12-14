@@ -122,6 +122,16 @@ public class DossierRepository {
         }
     }
 
+    boolean ordonnanceDisponible(UUID id) throws SQLException {
+        try (var connexion = source.getConnection();
+             var requete = connexion.prepareStatement("SELECT ordonnance_pdf IS NOT NULL FROM consultation WHERE rendez_vous_id = ?")) {
+            requete.setObject(1, id);
+            try (var resultat = requete.executeQuery()) {
+                return resultat.next() && resultat.getBoolean(1);
+            }
+        }
+    }
+
     JsonObject statistiques() throws SQLException {
         try (var connexion = source.getConnection();
              var requete = connexion.prepareStatement("""

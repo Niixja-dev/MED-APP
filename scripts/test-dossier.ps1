@@ -30,11 +30,11 @@ function Appeler-Medical {
 
 function Nouveau-RendezVous {
     foreach ($essai in 1..10) {
-        $debut = [DateTimeOffset]::UtcNow.AddSeconds((Get-Random -Minimum 90 -Maximum 520))
+        $debut = [DateTimeOffset]::UtcNow.AddDays(90).AddMinutes((Get-Random -Minimum 0 -Maximum 100000))
         $creneau = Invoke-WebRequest "$agenda/medecin/creneaux" -Headers @{ Authorization = "Bearer $medecin" } `
             -Method Post -ContentType 'application/json' -Body (@{
                 debut = $debut.ToString('o')
-                fin = $debut.AddSeconds(1).ToString('o')
+                fin = $debut.AddMinutes(20).ToString('o')
             } | ConvertTo-Json) -SkipHttpErrorCheck
         if ($creneau.StatusCode -eq 409) { continue }
         if ($creneau.StatusCode -ne 201) { throw "Création du créneau : HTTP $($creneau.StatusCode)." }
@@ -61,14 +61,14 @@ function Nettoyer-DonneesDossierTest {
     $liste = $ids -join "','"
     docker compose exec -T medical-db psql -v ON_ERROR_STOP=1 -U medical -d medical `
         -c "DELETE FROM consultation WHERE rendez_vous_id IN ('$liste');"
-    if ($LASTEXITCODE -ne 0) { throw 'Les comptes rendus temporaires du test n’ont pas pu être supprimés.' }
+    if ($LASTEXITCODE -ne 0) { throw 'Echec du nettoyage des donnees temporaires du test dossier.' }
     $slots = @($creneauxTest | Where-Object { $_ -match $format }) -join "','"
     docker compose exec -T agenda-db psql -v ON_ERROR_STOP=1 -U agenda -d agenda -c @"
 DELETE FROM rendez_vous WHERE id IN ('$liste');
 DELETE FROM creneau WHERE id IN ('$slots')
   AND NOT EXISTS (SELECT 1 FROM rendez_vous WHERE creneau_id = creneau.id);
 "@
-    if ($LASTEXITCODE -ne 0) { throw 'Les rendez-vous temporaires du test n’ont pas pu être supprimés.' }
+    if ($LASTEXITCODE -ne 0) { throw 'Echec du nettoyage des rendez-vous temporaires de test dossier.' }
 }
 
 try {
@@ -110,7 +110,8 @@ $null = Appeler-Medical "$medical/dossiers/rendez-vous/$([guid]::NewGuid())" 404
     }
     if (!$cloture.ordonnanceDisponible) { throw 'Le PDF doit être annoncé.' }
 
-    $null = Appeler-Medical "$uriAvec/cloture" 409 $medecin 'POST' @{ diagnostic = 'Doublon fictif' }
+    $doublon = Appeler-Medical "$uriAvec/cloture" 200 $medecin 'POST' @{ diagnostic = 'Doublon fictif' }
+    if (!$doublon.ordonnanceDisponible) { throw 'Une seconde cloture doit conserver la prescription enregistree.' }
     $null = Appeler-Medical "$medical/salles/$($avec.id)" 409 $patient
     $null = Appeler-Medical "$uriSans/cloture" 201 $medecin 'POST' @{ diagnostic = 'Consultation fictive sans ordonnance' }
 

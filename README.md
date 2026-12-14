@@ -94,11 +94,7 @@ La vidéo et l'audio passent par WebRTC entre les navigateurs. La signalisation 
 
 La configuration Compose locale vise une démonstration sur un seul ordinateur. Pour tester depuis un téléphone ou à travers des réseaux différents, prévoir des URL HTTPS accessibles aux deux participants, enregistrer l'origine et le retour de connexion dans Keycloak, et adapter les URL locales de l'émetteur dans la page et Open Liberty. La variable `CONSULTATION_ICE_SERVERS` accepte un tableau JSON de configuration des serveurs STUN ou TURN, transmis uniquement aux participants autorisés.
 
-Pour tester la signalisation et les droits d'accès avec les comptes locaux, lancer la commande suivante après le démarrage.
-
-```powershell
-pwsh -File scripts/test-video.ps1
-```
+`test-dossier.ps1` vérifie que l'accès à la salle est refusé en dehors de la fenêtre autorisée. Le test complet de signalisation WebRTC nécessite un rendez-vous confirmé dans sa fenêtre d'accès et deux navigateurs connectés, un pour le patient et un pour le médecin; il se vérifie manuellement selon les étapes ci-dessus.
 
 ## Dossier médical et ordonnance
 

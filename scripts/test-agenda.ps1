@@ -38,15 +38,15 @@ DELETE FROM creneau WHERE id IN ('$creneauxSql')
   AND NOT EXISTS (SELECT 1 FROM rendez_vous WHERE creneau_id = creneau.id);
 "@
     docker compose exec -T agenda-db psql -v ON_ERROR_STOP=1 -U agenda -d agenda -c $sql
-    if ($LASTEXITCODE -ne 0) { throw 'Les données temporaires du test agenda n’ont pas pu être supprimées.' }
+    if ($LASTEXITCODE -ne 0) { throw 'Echec du nettoyage des donnees temporaires du test agenda.' }
 }
 
 $null = Assert-Agenda 'creneaux' 401
 $null = Assert-Agenda 'rendez-vous' 403 $admin
 
 try {
-# Une date différente à chaque exécution préserve les données des autres tests.
-$debut = [DateTimeOffset]::UtcNow.AddDays(2).AddMinutes((Get-Random -Minimum 0 -Maximum 50000))
+# Une date isolée après les créneaux de démonstration préserve les autres données.
+$debut = [DateTimeOffset]::UtcNow.AddDays(90).AddMinutes((Get-Random -Minimum 0 -Maximum 100000))
 $periode = @{ debut = $debut.ToString('o'); fin = $debut.AddMinutes(20).ToString('o') }
 $null = Assert-Agenda 'medecin/creneaux' 403 $patient 'POST' $periode
 $null = Assert-Agenda 'medecin/creneaux' 400 $medecin 'POST' @{ debut = $periode.fin; fin = $periode.debut }
