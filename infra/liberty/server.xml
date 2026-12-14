@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<server description="Service de téléconsultation">
+    <featureManager>
+        <feature>webProfile-10.0</feature>
+        <feature>mpJwt-2.1</feature>
+    </featureManager>
+    <httpEndpoint id="defaultHttpEndpoint" host="*" httpPort="9080" />
+    <mpJwt id="teleconsultation"
+           issuer="http://localhost:8180/realms/teleconsultation"
+           jwksUri="http://keycloak:8080/realms/teleconsultation/protocol/openid-connect/certs"
+           audiences="teleconsultation-api"
+           userNameAttribute="sub"
+           ignoreApplicationAuthMethod="false" />
+    <webApplication location="service.war" contextRoot="/" />
+</server>

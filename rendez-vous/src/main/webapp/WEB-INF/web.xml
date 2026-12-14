@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee" version="6.0">
+    <security-constraint>
+        <web-resource-collection>
+            <web-resource-name>Disponibilités</web-resource-name>
+            <url-pattern>/api/creneaux</url-pattern>
+        </web-resource-collection>
+        <auth-constraint>
+            <role-name>PATIENT</role-name>
+            <role-name>MEDECIN</role-name>
+        </auth-constraint>
+    </security-constraint>
+    <security-constraint>
+        <web-resource-collection>
+            <web-resource-name>Publication par le médecin</web-resource-name>
+            <url-pattern>/api/medecin/*</url-pattern>
+        </web-resource-collection>
+        <auth-constraint><role-name>MEDECIN</role-name></auth-constraint>
+    </security-constraint>
+    <security-constraint>
+        <web-resource-collection>
+            <web-resource-name>Rendez-vous des participants</web-resource-name>
+            <url-pattern>/api/rendez-vous</url-pattern>
+            <url-pattern>/api/rendez-vous/*</url-pattern>
+        </web-resource-collection>
+        <auth-constraint>
+            <role-name>PATIENT</role-name>
+            <role-name>MEDECIN</role-name>
+        </auth-constraint>
+    </security-constraint>
+    <security-constraint>
+        <web-resource-collection>
+            <web-resource-name>Statistiques globales</web-resource-name>
+            <url-pattern>/api/admin/statistiques</url-pattern>
+        </web-resource-collection>
+        <auth-constraint><role-name>ADMINISTRATEUR</role-name></auth-constraint>
+    </security-constraint>
+    <login-config><auth-method>MP-JWT</auth-method></login-config>
+    <security-role><role-name>PATIENT</role-name></security-role>
+    <security-role><role-name>MEDECIN</role-name></security-role>
+    <security-role><role-name>ADMINISTRATEUR</role-name></security-role>
+</web-app>

@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>Salle de téléconsultation</title>
+    <link rel="stylesheet" href="/consultation.css">
+    <script src="/consultation.js" defer></script>
+    <script src="/dossier.js" defer></script>
+    <script src="/dashboard.js" defer></script>
+</head>
+<body>
+<div id="entree-plateforme" class="entree-plateforme">
+    <section class="entree-presentation">
+        <span class="marque-icone" aria-hidden="true">+</span>
+        <div><p class="sur-titre">Téléconsultation &amp; suivi</p>
+        <h1>Prenez soin de vous,<br>où que vous soyez.</h1>
+        <p>Retrouvez vos rendez-vous et votre suivi depuis un seul espace.</p></div>
+    </section>
+    <section class="entree-action">
+        <div><h2>Votre espace santé</h2>
+        <p id="etat-connexion" role="status">Connectez-vous pour retrouver vos consultations.</p>
+        <button id="connexion" type="button" class="primaire">Se connecter</button></div>
+    </section>
+</div>
+<div id="plateforme" class="plateforme" hidden>
+    <aside class="barre-laterale">
+        <div class="marque"><span class="marque-icone" aria-hidden="true">+</span><span>Espace santé</span></div>
+        <nav id="navigation" aria-label="Navigation principale"></nav>
+        <div class="profil">
+            <span class="sur-titre">Votre espace</span>
+            <strong id="identite-role"></strong>
+            <button id="deconnexion" class="nav-lien" type="button">Se déconnecter</button>
+        </div>
+    </aside>
+    <main class="contenu-plateforme">
+    <p id="avis" role="alert" hidden></p>
+    <section id="vue-accueil" hidden>
+        <header class="hero-dashboard">
+            <div><h1 id="titre-accueil"></h1><p id="sous-titre-accueil"></p></div>
+            <button id="action-accueil" type="button"></button>
+        </header>
+        <div id="indicateurs-accueil" class="indicateurs"></div>
+        <section id="prochains" class="panneau-dashboard">
+            <h2>Prochains rendez-vous</h2>
+            <div id="prochains-rendezvous"></div>
+        </section>
+    </section>
+    <section id="vue-rendezvous" hidden>
+        <header class="en-tete-dashboard"><h1>Mes rendez-vous</h1>
+            <div class="ligne-actions"><button id="cal-prec" type="button">Précédent</button>
+            <input id="cal-date" type="date" aria-label="Date du calendrier">
+            <button id="cal-suiv" type="button">Suivant</button>
+            <select id="cal-mode" aria-label="Affichage du calendrier"><option value="jour">Jour</option><option value="semaine" selected>Semaine</option><option value="mois">Mois</option><option value="tous">Tous</option></select></div>
+        </header>
+        <div class="panneau-dashboard" id="liste-rendezvous"></div>
+    </section>
+    <section id="vue-disponibilites" hidden>
+        <header class="en-tete-dashboard"><h1 id="titre-disponibilites"></h1></header>
+        <section id="publication-creneau" class="panneau-dashboard" hidden>
+            <h2>Publier un créneau</h2>
+            <form id="publier-creneau" class="formulaire-dashboard">
+                <label>Début <input id="creneau-debut" type="datetime-local" required></label>
+                <label>Fin <input id="creneau-fin" type="datetime-local" required></label>
+                <button id="publier-bouton" class="primaire">Publier</button>
+            </form>
+            <p id="retour-creneau" role="status"></p>
+            <details><summary>Déclarer une absence / indisponibilité</summary>
+                <form id="formulaire-indisponibilite" class="formulaire-dashboard">
+                    <label>Début <input id="indispo-debut" type="datetime-local" required></label>
+                    <label>Fin <input id="indispo-fin" type="datetime-local" required></label>
+                    <label>Motif <input id="indispo-motif" maxlength="300"></label>
+                    <button id="indispo-enregistrer" class="secondaire">Enregistrer l’indisponibilité</button>
+                </form>
+            </details>
+        </section>
+        <section class="panneau-dashboard">
+            <div class="en-tete-liste"><h2>Créneaux disponibles</h2>
+            <label id="filtre-disponibilites">Médecin
+                <select id="filtre-medecin"><option value="">Tous les médecins</option></select>
+            </label></div>
+            <div id="liste-creneaux"></div>
+        </section>
+    </section>
+    <section id="vue-comptes" hidden>
+        <header class="en-tete-dashboard"><h1>Comptes utilisateurs</h1></header>
+        <div class="panneau-dashboard">
+            <label class="recherche">Rechercher <input id="recherche-compte" type="search" placeholder="Nom, e-mail ou rôle"></label>
+            <div id="liste-comptes"></div>
+        </div>
+    </section>
+    <section id="vue-statistiques" hidden>
+        <header class="en-tete-dashboard"><h1>Statistiques</h1><p>Activité de la plateforme depuis sa création.</p></header>
+        <div id="indicateurs-statistiques" class="indicateurs"></div>
+    </section>
+    <section id="vue-medical" hidden>
+        <header class="en-tete-dashboard"><h1>Mon dossier</h1></header>
+        <div id="dossier-personnel"></div>
+    </section>
+    <section id="vue-salle" hidden>
+    <header class="en-tete-dashboard"><h1>Salle de téléconsultation</h1></header>
+    <form id="formulaire">
+        <label for="rendez-vous">Identifiant du rendez-vous</label>
+        <div class="actions">
+            <input id="rendez-vous" required autocomplete="off" spellcheck="false"
+                   pattern="[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}">
+            <button id="rejoindre" disabled>Rejoindre la salle</button>
+            <button id="ouvrir-dossier" type="button" hidden>Dossier médical</button>
+        </div>
+    </form>
+    <p id="etat" role="status">Connectez-vous avec le compte associé au rendez-vous.</p>
+    <section id="videos" aria-label="Participants" hidden>
+        <figure>
+            <video id="distant" autoplay playsinline></video>
+            <figcaption>Autre participant</figcaption>
+        </figure>
+        <figure>
+            <video id="local" autoplay playsinline muted></video>
+            <figcaption>Vous</figcaption>
+        </figure>
+    </section>
+    <div id="commandes" class="actions" hidden>
+        <button id="micro" type="button">Couper le micro</button>
+        <button id="camera" type="button">Couper la caméra</button>
+        <button id="quitter" type="button">Quitter</button>
+    </div>
+    <div id="dossier-salle"><section id="dossier" hidden>
+        <h2>Dossier médical</h2>
+        <p id="dossier-etat" role="status"></p>
+        <dl id="resume-dossier" hidden>
+            <dt>Antécédents</dt><dd id="resume-antecedents"></dd>
+            <dt>Allergies</dt><dd id="resume-allergies"></dd>
+        </dl>
+        <h3>Consultations enregistrées</h3>
+        <div id="historique"></div>
+        <form id="formulaire-medical" hidden>
+            <label for="antecedents">Antécédents</label>
+            <textarea id="antecedents" maxlength="4000" rows="3"></textarea>
+            <label for="allergies">Allergies</label>
+            <textarea id="allergies" maxlength="4000" rows="2"></textarea>
+            <button id="renseigner-dossier" type="button">Mettre à jour le dossier</button>
+            <h3>Compte rendu</h3>
+            <label for="type-consultation">Type de consultation</label>
+            <select id="type-consultation"><option value="">Non précisé</option><option>Première consultation</option><option>Suivi</option><option>Urgence</option></select>
+            <label for="symptomes">Symptômes décrits</label><textarea id="symptomes" maxlength="4000" rows="3"></textarea>
+            <label for="antecedents-medicaux">Antécédents médicaux</label><textarea id="antecedents-medicaux" maxlength="4000" rows="2"></textarea>
+            <label for="antecedents-chirurgicaux">Antécédents chirurgicaux</label><textarea id="antecedents-chirurgicaux" maxlength="4000" rows="2"></textarea>
+            <label for="antecedents-familiaux">Antécédents familiaux</label><textarea id="antecedents-familiaux" maxlength="4000" rows="2"></textarea>
+            <label for="traitements-actuels">Traitements actuels</label><textarea id="traitements-actuels" maxlength="4000" rows="2"></textarea>
+            <label for="constantes">Constantes (température, tension, poids, taille, fréquence cardiaque)</label><textarea id="constantes" maxlength="1000" rows="2"></textarea>
+            <label for="observations">Observations du médecin</label><textarea id="observations" maxlength="4000" rows="2"></textarea>
+            <label for="examen-physique">Examen physique</label><textarea id="examen-physique" maxlength="4000" rows="2"></textarea>
+            <label for="diagnostic">Diagnostic</label>
+            <textarea id="diagnostic" required maxlength="4000" rows="3"></textarea>
+            <label for="diagnostics-secondaires">Diagnostics secondaires</label><textarea id="diagnostics-secondaires" maxlength="2000" rows="2"></textarea>
+            <label for="notes-medicales">Notes du médecin</label>
+            <textarea id="notes-medicales" maxlength="8000" rows="3"></textarea>
+            <label for="examens-demandes">Examens complémentaires demandés</label><textarea id="examens-demandes" maxlength="4000" rows="2"></textarea>
+            <label for="recommandations">Recommandations et suivi</label><textarea id="recommandations" maxlength="4000" rows="2"></textarea>
+            <label for="date-suivi">Date de suivi proposée</label><input id="date-suivi" type="date">
+            <h3>Ordonnance facultative</h3>
+            <div id="lignes-ordonnance"></div>
+            <button id="ajouter-medicament" type="button">Ajouter un médicament</button>
+            <label for="instructions">Consignes de l’ordonnance</label>
+            <textarea id="instructions" maxlength="2000" rows="2"></textarea>
+            <button id="cloture">Enregistrer et clôturer</button>
+        </form>
+    </section></div>
+    </section>
+    <dialog id="reservation" aria-labelledby="reservation-titre">
+        <form id="formulaire-reservation">
+            <h2 id="reservation-titre">Demander un rendez-vous</h2>
+            <p id="reservation-date"></p>
+            <input id="reservation-creneau" type="hidden">
+            <label for="reservation-motif">Motif de la consultation</label>
+            <textarea id="reservation-motif" required maxlength="500" rows="3"></textarea>
+            <label class="case"><input id="reservation-urgence" type="checkbox"> Demande urgente</label>
+            <p id="reservation-erreur" role="alert"></p>
+            <div class="ligne-actions">
+                <button id="fermer-reservation" type="button" class="secondaire">Retour</button>
+                <button id="confirmer-reservation" class="primaire">Envoyer la demande</button>
+            </div>
+        </form>
+    </dialog>
+    <dialog id="report-modal" aria-labelledby="report-titre">
+        <form id="report-form">
+            <h2 id="report-titre">Reporter le rendez-vous</h2>
+            <label for="report-slot">Nouveau créneau disponible</label>
+            <select id="report-slot" required></select>
+            <p>Le nouveau rendez-vous sera soumis au médecin pour confirmation.</p>
+            <div class="ligne-actions"><button id="report-cancel" type="button" class="secondaire">Retour</button>
+                <button class="primaire">Confirmer le report</button></div>
+        </form>
+    </dialog>
+    <template id="modele-medicament">
+        <fieldset>
+            <legend>Médicament</legend>
+            <label>Nom <input name="nom" maxlength="120" required></label>
+            <label>Posologie <input name="posologie" maxlength="250" required></label>
+            <label>Durée <input name="duree" maxlength="120" required></label>
+            <button type="button">Retirer ce médicament</button>
+        </fieldset>
+    </template>
+</main>
+</div>
+</body>
+</html>

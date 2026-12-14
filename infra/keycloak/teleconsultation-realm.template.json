@@ -1,0 +1,125 @@
+{
+  "realm": "teleconsultation",
+  "enabled": true,
+  "loginTheme": "espace-sante",
+  "rememberMe": true,
+  "registrationAllowed": true,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "defaultRoles": [
+    "PATIENT"
+  ],
+  "roles": {
+    "realm": [
+      {
+        "name": "PATIENT"
+      },
+      {
+        "name": "MEDECIN"
+      },
+      {
+        "name": "ADMINISTRATEUR"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "teleconsultation-web",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "fullScopeAllowed": true,
+      "redirectUris": [
+        "http://localhost:5173/auth/callback"
+      ],
+      "webOrigins": [
+        "http://localhost:5173"
+      ],
+      "attributes": {
+        "post.logout.redirect.uris": "http://localhost:5173/consultation.html",
+        "pkce.code.challenge.method": "S256"
+      },
+      "protocolMappers": [
+        {
+          "name": "roles-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "claim.name": "groups",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        },
+        {
+          "name": "audience-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "teleconsultation-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "teleconsultation-comptes",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "fullScopeAllowed": true
+    }
+  ],
+  "users": [
+    {
+      "username": "service-account-teleconsultation-comptes",
+      "enabled": true,
+      "serviceAccountClientId": "teleconsultation-comptes",
+      "clientRoles": {
+        "realm-management": [
+          "view-users",
+          "manage-users"
+        ]
+      }
+    },
+    {
+      "username": "patient",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "patient@example.test",
+      "firstName": "Compte",
+      "lastName": "Demo",
+      "realmRoles": [
+        "PATIENT"
+      ]
+    },
+    {
+      "username": "medecin",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "medecin@example.test",
+      "firstName": "Compte",
+      "lastName": "Demo",
+      "realmRoles": [
+        "MEDECIN"
+      ]
+    },
+    {
+      "username": "admin-demo",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "admin-demo@example.test",
+      "firstName": "Compte",
+      "lastName": "Demo",
+      "realmRoles": [
+        "ADMINISTRATEUR"
+      ]
+    }
+  ]
+}

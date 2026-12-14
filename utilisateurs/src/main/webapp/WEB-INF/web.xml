@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee" version="6.0">
+    <security-constraint>
+        <web-resource-collection>
+            <web-resource-name>Profil connecté</web-resource-name>
+            <url-pattern>/api/me</url-pattern>
+        </web-resource-collection>
+        <auth-constraint>
+            <role-name>PATIENT</role-name>
+            <role-name>MEDECIN</role-name>
+            <role-name>ADMINISTRATEUR</role-name>
+        </auth-constraint>
+    </security-constraint>
+    <security-constraint>
+        <web-resource-collection>
+            <web-resource-name>Espace médecin</web-resource-name>
+            <url-pattern>/api/medecin/*</url-pattern>
+        </web-resource-collection>
+        <auth-constraint><role-name>MEDECIN</role-name></auth-constraint>
+    </security-constraint>
+    <security-constraint>
+        <web-resource-collection>
+            <web-resource-name>Espace administration</web-resource-name>
+            <url-pattern>/api/admin/*</url-pattern>
+        </web-resource-collection>
+        <auth-constraint><role-name>ADMINISTRATEUR</role-name></auth-constraint>
+    </security-constraint>
+    <security-constraint>
+        <web-resource-collection>
+            <web-resource-name>Annuaire des médecins</web-resource-name>
+            <url-pattern>/api/medecins</url-pattern>
+        </web-resource-collection>
+        <auth-constraint>
+            <role-name>PATIENT</role-name>
+            <role-name>MEDECIN</role-name>
+        </auth-constraint>
+    </security-constraint>
+    <login-config><auth-method>MP-JWT</auth-method></login-config>
+    <security-role><role-name>PATIENT</role-name></security-role>
+    <security-role><role-name>MEDECIN</role-name></security-role>
+    <security-role><role-name>ADMINISTRATEUR</role-name></security-role>
+</web-app>

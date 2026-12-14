@@ -1,0 +1,101 @@
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.4.7
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_HOSTNAME: http://localhost:8180
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USERNAME:-local-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Set KEYCLOAK_ADMIN_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:8180:8080"
+    volumes:
+      - ./infra/keycloak/teleconsultation-realm.json:/opt/keycloak/data/import/teleconsultation-realm.json:ro
+      - ./infra/keycloak/themes/espace-sante:/opt/keycloak/themes/espace-sante:ro
+      - keycloak-data:/opt/keycloak/data
+  utilisateurs:
+    build:
+      context: .
+      args:
+        SERVICE: utilisateurs
+    environment:
+      KEYCLOAK_INTERNAL_URL: http://keycloak:8080
+      KEYCLOAK_SERVICE_SECRET: ${KEYCLOAK_SERVICE_SECRET:?Set KEYCLOAK_SERVICE_SECRET in .env}
+      AGENDA_API_URL: http://rendez-vous:9080/api
+    ports:
+      - "127.0.0.1:8081:9080"
+  rendez-vous:
+    build:
+      context: .
+      args:
+        SERVICE: rendez-vous
+    environment:
+      AGENDA_DB_URL: jdbc:postgresql://agenda-db:5432/agenda
+      AGENDA_DB_USER: agenda
+      AGENDA_DB_PASSWORD: ${AGENDA_DB_PASSWORD:?Set AGENDA_DB_PASSWORD in .env}
+    depends_on:
+      agenda-db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8082:9080"
+  agenda-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: agenda
+      POSTGRES_USER: agenda
+      POSTGRES_PASSWORD: ${AGENDA_DB_PASSWORD:?Set AGENDA_DB_PASSWORD in .env}
+    volumes:
+      - agenda-data:/var/lib/postgresql/data
+      - ./infra/postgres/agenda/001-agenda.sql:/docker-entrypoint-initdb.d/001-agenda.sql:ro
+      - ./infra/postgres/agenda/002-confirmation-medecin.sql:/docker-entrypoint-initdb.d/002-confirmation-medecin.sql:ro
+      - ./infra/postgres/agenda/003-workflow.sql:/docker-entrypoint-initdb.d/003-workflow.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U agenda -d agenda"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  suivi-medical:
+    build:
+      context: .
+      args:
+        SERVICE: suivi-medical
+    environment:
+      AGENDA_API_URL: http://rendez-vous:9080/api
+      CONSULTATION_ICE_SERVERS: ${CONSULTATION_ICE_SERVERS:-}
+      MEDICAL_DB_URL: jdbc:postgresql://medical-db:5432/medical
+      MEDICAL_DB_USER: medical
+      MEDICAL_DB_PASSWORD: ${MEDICAL_DB_PASSWORD:?Set MEDICAL_DB_PASSWORD in .env}
+    depends_on:
+      medical-db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8083:9080"
+  frontend:
+    image: nginx:stable-alpine
+    depends_on:
+      - suivi-medical
+      - rendez-vous
+      - utilisateurs
+    ports:
+      - "127.0.0.1:5173:8080"
+    volumes:
+      - ./infra/frontend/default.conf:/etc/nginx/conf.d/default.conf:ro
+  medical-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: medical
+      POSTGRES_USER: medical
+      POSTGRES_PASSWORD: ${MEDICAL_DB_PASSWORD:?Set MEDICAL_DB_PASSWORD in .env}
+    volumes:
+      - medical-data:/var/lib/postgresql/data
+      - ./infra/postgres/medical/001-dossiers.sql:/docker-entrypoint-initdb.d/001-dossiers.sql:ro
+      - ./infra/postgres/medical/002-details-consultation.sql:/docker-entrypoint-initdb.d/002-details-consultation.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U medical -d medical"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+volumes:
+  keycloak-data:
+  agenda-data:
+  medical-data:
